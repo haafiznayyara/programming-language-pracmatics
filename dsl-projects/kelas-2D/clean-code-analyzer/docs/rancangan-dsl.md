@@ -154,7 +154,7 @@ Pelanggaran yang terdeteksi dari contoh di atas:
 ## 8. Rencana Tahap Selanjutnya
 
 - **Tahap 3 (Desain Contoh Sintaks DSL - Selesai):** Contoh nyata input CleanCheck DSL untuk kasus valid dan kasus yang melanggar aturan `CC01-CC07` telah didokumentasikan.
-- **Tahap 4 (Pembuatan Grammar `grammar.lark`):** Menuliskan aturan sintaks dan token EBNF dalam format Lark agar seluruh contoh sintaks dapat di-parse tanpa syntax error.
+- **Tahap 4 (Pembuatan Grammar `grammar.lark` - Selesai):** Aturan sintaks dan token EBNF telah dituliskan di `grammar.lark` dan diuji untuk memastikan input valid maupun invalid semantik dapat di-parse tanpa syntax error.
 - **Tahap 5 (Implementasi Parser & Semantic Analyzer `main.py`):** Mengimplementasikan `Lark`, `Transformer`, logika pemeriksaan `CC01-CC07`, dan format laporan output.
 - **Tahap 6 (Pengujian `test_cases/`):** Menyusun dan menjalankan test case valid, test case pelanggaran semantik per aturan, serta test case syntax error.
 - **Tahap 7 (Finalisasi Dokumentasi & Pull Request):** Melengkapi seluruh bagian di `README.md` dan mengajukan Pull Request ke repository utama.
