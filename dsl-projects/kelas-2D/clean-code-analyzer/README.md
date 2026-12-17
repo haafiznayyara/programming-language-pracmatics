@@ -28,7 +28,7 @@ Tujuan pengembangan **CleanCheck DSL** adalah menyediakan bahasa deklaratif sede
 
 ## 4. Rancangan DSL
 
-- **Karakteristik:** DSL deklaratif (berbasis teks) yang merepresentasikan struktur kode (`module`, `class`, `constant`, `function`, `params`, `vars`, `lines`, `nesting`, dan literal angka) serta blok konfigurasi opsional batas aturan.
+- **Karakteristik:** DSL deklaratif (berbasis teks) yang merepresentasikan struktur kode (`module`, `const`, `class`, `function`, `lines`, `nesting`, `vars`, `literals`) serta blok `config` opsional untuk batas aturan.
 - **Pengguna:** Mahasiswa, pengembang pemula, dan pengajar yang ingin memvalidasi struktur kode berdasarkan prinsip *Clean Code*.
 - **Ruang Lingkup:** Validasi 7 aturan *Clean Code* (`CC01-CC07`) dengan konvensi `snake_case` untuk fungsi, parameter, dan variabel. Rincian arsitektur dan spesifikasi lengkap tersedia di [docs/rancangan-dsl.md](docs/rancangan-dsl.md).
 

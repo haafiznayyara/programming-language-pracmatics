@@ -32,7 +32,7 @@ Kualitas kode tidak hanya diukur dari program yang berhasil berjalan, tetapi jug
 
 ## 4. Pendekatan dan Ruang Lingkup DSL
 
-- **Pendekatan (Opsi A):** CleanCheck DSL adalah **DSL deklaratif untuk mendeskripsikan struktur kode** (`module`, `class`, `constant`, `function`, `params`, `vars`, `lines`, `nesting`, dan literal angka yang digunakan) beserta blok konfigurasi opsional untuk menyesuaikan batas aturan tertentu (`max_params`, `max_lines`, `max_nesting`).
+- **Pendekatan (Opsi A):** CleanCheck DSL adalah **DSL deklaratif untuk mendeskripsikan struktur kode** (`module`, `const`, `class`, `function`, `lines`, `nesting`, `vars`, `literals`) beserta blok `config` opsional untuk menyesuaikan batas aturan tertentu (`max_params`, `max_lines`, `max_nesting`).
 - **Pengguna Target:** Mahasiswa, pengembang pemula, dan pengajar yang ingin memodelkan serta memvalidasi kepatuhan struktur kode terhadap prinsip _Clean Code_ secara ringkas tanpa bergantung pada parser bahasa pemrograman penuh.
 - **Ruang Lingkup:**
   - Validasi 7 aturan _Clean Code_ (`CC01-CC07`) pada tingkat deklarasi modul, class, konstanta, dan fungsi.
@@ -49,10 +49,10 @@ Kualitas kode tidak hanya diukur dari program yang berhasil berjalan, tetapi jug
 | `CC01` | Class Naming (`PascalCase`)               | Bab 2: _Meaningful Names (Class Names)_   | Nama class harus berformat `PascalCase` (diawali huruf kapital, hanya alfanumerik, tanpa underscore).                                                                                                                                        | `UserService`, `OrderItem`                               | `user_service`, `userService`, `User_Service`                 |
 | `CC02` | Function & Variable Naming (`snake_case`) | Bab 2: _Meaningful Names_                 | Nama fungsi, parameter, dan variabel harus berformat `snake_case` (huruf kecil, angka, pemisah underscore tunggal, tidak diawali/diakhiri underscore). Konstanta menggunakan `UPPER_SNAKE_CASE`.                                             | `calculate_total`, `user_id`, `MAX_RETRY`                | `calculateTotal`, `UserName`, `_temp`, `max__retry`           |
 | `CC03` | Meaningful Names                          | Bab 2: _Use Intention-Revealing Names_    | Nama fungsi, variabel, dan parameter minimal 3 karakter (pengecualian indeks loop standar `i`, `j`, `k`) dan dilarang memakai nama generik/tidak bermakna (`temp`, `tmp`, `data`, `info`, `foo`, `bar`, `obj`, `val`, `var`, `x`, `y`, `z`). | `item_price`, `total_score`, `i`                         | `a`, `ab`, `temp`, `data`, `foo`, `obj`                       |
-| `CC04` | Max Function Parameters                   | Bab 3: _Functions (Function Arguments)_   | Jumlah parameter per fungsi maksimal `3` (default `3`, dapat dikonfigurasi).                                                                                                                                                                 | `params(order_id, discount_rate)`                        | `params(a, b, c, d)` (4 parameter)                            |
-| `CC05` | Small Function                            | Bab 3: _Functions (Small!)_               | Panjang fungsi maksimal `20` baris (default `20`, dapat dikonfigurasi).                                                                                                                                                                      | `lines 15`                                               | `lines 35`                                                    |
-| `CC06` | Max Nesting Depth                         | Bab 3: _Functions (Blocks and Indenting)_ | Kedalaman blok bersarang (_nesting_) maksimal `3` level (default `3`, dapat dikonfigurasi).                                                                                                                                                  | `nesting 2`                                              | `nesting 5`                                                   |
-| `CC07` | No Magic Numbers                          | Bab 17: _Smells and Heuristics (G25)_     | Angka literal tidak boleh dipakai langsung di dalam fungsi/ekspresi kecuali nilai umum yang diperbolehkan (`0`, `1`, `-1`). Angka khusus harus dideklarasikan sebagai konstanta bernama (`UPPER_SNAKE_CASE`).                                | `constant MAX_DISCOUNT = 50` lalu merujuk `MAX_DISCOUNT` | Menggunakan literal `50` atau `3.14` langsung di dalam fungsi |
+| `CC04` | Max Function Parameters                   | Bab 3: _Functions (Function Arguments)_   | Jumlah parameter per fungsi maksimal `3` (default `3`, dapat dikonfigurasi).                                                                                                                                                                 | `function calc(order_id, discount_rate)`                 | `function calc(a, b, c, d)` (4 parameter)                     |
+| `CC05` | Small Function                            | Bab 3: _Functions (Small!)_               | Panjang fungsi maksimal `20` baris (default `20`, dapat dikonfigurasi).                                                                                                                                                                      | `lines: 15`                                              | `lines: 35`                                                   |
+| `CC06` | Max Nesting Depth                         | Bab 3: _Functions (Blocks and Indenting)_ | Kedalaman blok bersarang (_nesting_) maksimal `3` level (default `3`, dapat dikonfigurasi).                                                                                                                                                  | `nesting: 2`                                             | `nesting: 5`                                                  |
+| `CC07` | No Magic Numbers                          | Bab 17: _Smells and Heuristics (G25)_     | Angka literal tidak boleh dipakai langsung di dalam fungsi/ekspresi kecuali nilai umum yang diperbolehkan (`0`, `1`, `-1`). Angka khusus harus dideklarasikan sebagai konstanta bernama (`UPPER_SNAKE_CASE`).                                | `const MAX_DISCOUNT = 50` dan `literals: 0, 1`           | `literals: 50, 3.14`                                          |
 
 ## 6. Rancangan Arsitektur Alur Pemrosesan
 
@@ -75,9 +75,85 @@ Teks Input CleanCheck DSL
            └─ Menampilkan status VALID / INVALID dan daftar pelanggaran
 ```
 
-## 7. Rencana Tahap Selanjutnya
+## 7. Desain Sintaks DSL
 
-- **Tahap 3 (Desain Contoh Sintaks DSL):** Membuat contoh nyata input CleanCheck DSL untuk kasus valid dan kasus yang melanggar aturan `CC01-CC07`.
+### 7.1 Kata Kunci dan Struktur Elemen
+
+| Elemen / Kata Kunci | Sifat | Fungsi | Aturan Terkait |
+| --- | --- | --- | --- |
+| `config { ... }` | Opsional | Mengatur batas `max_params`, `max_lines`, dan `max_nesting` (default: `3`, `20`, `3`). | `CC04`, `CC05`, `CC06` |
+| `module <nama> { ... }` | Wajib | Wadah utama modul kode yang dianalisis. | `CC02` |
+| `const <NAMA> = <angka>` | Opsional | Deklarasi konstanta bernama di dalam modul. | `CC02`, `CC07` |
+| `class <Nama> { ... }` | Opsional | Deklarasi class di dalam modul. | `CC01` |
+| `function <nama>(...) { ... }` | Wajib (minimal 1) | Deklarasi fungsi beserta daftar parameter di dalam modul atau class. | `CC02`, `CC03`, `CC04` |
+| `lines: <angka>` | Wajib di fungsi | Menunjukkan jumlah baris pada fungsi. | `CC05` |
+| `nesting: <angka>` | Wajib di fungsi | Menunjukkan kedalaman blok bersarang pada fungsi. | `CC06` |
+| `vars: v1, v2` | Opsional | Daftar variabel lokal yang dideklarasikan di dalam fungsi. | `CC02`, `CC03` |
+| `literals: 0, 1` | Opsional | Daftar angka literal yang dipakai langsung di dalam fungsi. | `CC07` |
+| `# komentar` | Opsional | Komentar satu baris (diabaikan oleh parser). | - |
+
+### 7.2 Contoh Input Valid (Lolos `CC01-CC07`)
+
+```text
+# Konfigurasi batas aturan (opsional)
+config {
+    max_params: 3
+    max_lines: 20
+    max_nesting: 3
+}
+
+module order_processing {
+    const MAX_DISCOUNT = 50
+    const TAX_RATE = 0.11
+
+    class OrderCalculator {
+        function calculate_total(item_price, item_count, discount_code) {
+            lines: 14
+            nesting: 2
+            vars: subtotal, final_amount, i
+            literals: 0, 1
+        }
+
+        function is_eligible(total_price) {
+            lines: 6
+            nesting: 1
+            literals: 0
+        }
+    }
+}
+```
+
+Contoh di atas lolos semua aturan: `OrderCalculator` memakai `PascalCase` (`CC01`), nama modul/fungsi/parameter/variabel memakai `snake_case` dan konstanta memakai `UPPER_SNAKE_CASE` (`CC02`), semua nama bermakna dengan `i` diizinkan sebagai indeks loop (`CC03`), jumlah parameter `<= 3` (`CC04`), baris `<= 20` (`CC05`), nesting `<= 3` (`CC06`), serta literal hanya `0` dan `1` (`CC07`).
+
+### 7.3 Contoh Input Tidak Valid (Melanggar `CC01-CC07`)
+
+```text
+module bad_example {
+    const maxRetry = 5
+
+    class user_service {
+        function ProcessOrder(a, data, userId, extra_flag) {
+            lines: 35
+            nesting: 5
+            vars: temp, x, totalAmount
+            literals: 50, 3.14
+        }
+    }
+}
+```
+
+Pelanggaran yang terdeteksi dari contoh di atas:
+- `CC01`: nama class `user_service` bukan `PascalCase`.
+- `CC02`: konstanta `maxRetry` bukan `UPPER_SNAKE_CASE`; fungsi `ProcessOrder`, parameter `userId`, dan variabel `totalAmount` bukan `snake_case`.
+- `CC03`: nama `a` dan `x` terlalu pendek (`< 3` karakter); `data` dan `temp` termasuk nama generik.
+- `CC04`: fungsi `ProcessOrder` memiliki 4 parameter (maksimal `3`).
+- `CC05`: fungsi `ProcessOrder` memiliki 35 baris (maksimal `20`).
+- `CC06`: fungsi `ProcessOrder` memiliki kedalaman nesting 5 (maksimal `3`).
+- `CC07`: angka literal `50` dan `3.14` dipakai langsung di dalam fungsi (*magic numbers*).
+
+## 8. Rencana Tahap Selanjutnya
+
+- **Tahap 3 (Desain Contoh Sintaks DSL - Selesai):** Contoh nyata input CleanCheck DSL untuk kasus valid dan kasus yang melanggar aturan `CC01-CC07` telah didokumentasikan.
 - **Tahap 4 (Pembuatan Grammar `grammar.lark`):** Menuliskan aturan sintaks dan token EBNF dalam format Lark agar seluruh contoh sintaks dapat di-parse tanpa syntax error.
 - **Tahap 5 (Implementasi Parser & Semantic Analyzer `main.py`):** Mengimplementasikan `Lark`, `Transformer`, logika pemeriksaan `CC01-CC07`, dan format laporan output.
 - **Tahap 6 (Pengujian `test_cases/`):** Menyusun dan menjalankan test case valid, test case pelanggaran semantik per aturan, serta test case syntax error.
