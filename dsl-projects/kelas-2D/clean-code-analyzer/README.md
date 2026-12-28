@@ -12,31 +12,39 @@
 
 ## 2. Latar Belakang dan Tujuan
 
-Pelanggaran prinsip *Clean Code* seperti penamaan yang tidak konsisten, fungsi yang terlalu panjang, parameter berlebihan, blok bersarang (*nesting*) yang terlalu dalam, dan penggunaan *magic numbers* sering menurunkan keterbacaan serta menyulitkan pemeliharaan kode.
+Pelanggaran prinsip _Clean Code_ seperti penamaan yang tidak konsisten, fungsi yang terlalu panjang, parameter berlebihan, blok bersarang (_nesting_) yang terlalu dalam, dan penggunaan _magic numbers_ sering menurunkan keterbacaan serta menyulitkan pemeliharaan kode.
 
-Tujuan pengembangan **CleanCheck DSL** adalah menyediakan bahasa deklaratif sederhana untuk mendeskripsikan struktur kode beserta konfigurasi batas aturan, lalu memvalidasi kepatuhannya terhadap prinsip *Clean Code* secara otomatis menggunakan parser **Lark** dan *semantic analyzer* **Python**.
+Tujuan pengembangan **CleanCheck DSL** adalah menyediakan bahasa deklaratif sederhana untuk mendeskripsikan struktur kode beserta konfigurasi batas aturan, lalu memvalidasi kepatuhannya terhadap prinsip _Clean Code_ secara otomatis menggunakan parser **Lark** dan _semantic analyzer_ **Python**.
 
 ## 3. Praktik atau Standar Acuan
 
-- Nama standar/praktik: Prinsip *Clean Code*
-- Sumber referensi: Robert C. Martin, *Clean Code: A Handbook of Agile Software Craftsmanship* (Prentice Hall, 2008).
+- Nama standar/praktik: Prinsip _Clean Code_
+- Sumber referensi: Robert C. Martin, _Clean Code: A Handbook of Agile Software Craftsmanship_ (Prentice Hall, 2008).
 - Ketentuan yang digunakan:
-  - **Bab 2 (*Meaningful Names*):** Penamaan class (`PascalCase`), penamaan fungsi/variabel (`snake_case`), konstanta (`UPPER_SNAKE_CASE`), serta nama yang bermakna dan deskriptif.
-  - **Bab 3 (*Functions*):** Ukuran fungsi ringkas (`<= 20` baris), batas parameter (`<= 3`), dan kedalaman nesting (`<= 3`).
-  - **Bab 17 (*Smells and Heuristics*, G25):** Mengganti *magic numbers* dengan konstanta bernama.
-- Alasan pemilihan acuan: Acuan ini merupakan standar industri yang jelas, memiliki metrik konkret yang dapat divalidasi secara otomatis pada tahap *semantic analysis*, dan cocok diterapkan dalam DSL statis.
+  - **Bab 2 (_Meaningful Names_):** Penamaan class (`PascalCase`), penamaan fungsi/variabel (`snake_case`), konstanta (`UPPER_SNAKE_CASE`), serta nama yang bermakna dan deskriptif.
+  - **Bab 3 (_Functions_):** Ukuran fungsi ringkas (`<= 20` baris), batas parameter (`<= 3`), dan kedalaman nesting (`<= 3`).
+  - **Bab 17 (_Smells and Heuristics_, G25):** Mengganti _magic numbers_ dengan konstanta bernama.
+- Alasan pemilihan acuan: Buku ini menjadi acuan yang banyak dikenal praktisi. Survei Ljung & Gonzalez-Huerta (2022) terhadap 39 praktisi menunjukkan mereka umumnya setuju dengan sebagian besar prinsip _Clean Code_. Sampelnya kecil, sehingga hasil ini tidak digeneralisasi sebagai standar resmi industri. Aturannya juga dapat diubah menjadi metrik yang bisa divalidasi otomatis.
 
 ## 4. Rancangan DSL
 
 - **Karakteristik:** DSL deklaratif (berbasis teks) yang merepresentasikan struktur kode (`module`, `const`, `class`, `function`, `lines`, `nesting`, `vars`, `literals`) serta blok `config` opsional untuk batas aturan.
-- **Pengguna:** Mahasiswa, pengembang pemula, dan pengajar yang ingin memvalidasi struktur kode berdasarkan prinsip *Clean Code*.
-- **Ruang Lingkup:** Validasi 7 aturan *Clean Code* (`CC01-CC07`) dengan konvensi `snake_case` untuk fungsi, parameter, dan variabel. Rincian arsitektur dan spesifikasi lengkap tersedia di [docs/rancangan-dsl.md](docs/rancangan-dsl.md).
+- **Pengguna:** Mahasiswa, pengembang pemula, dan pengajar yang ingin memvalidasi struktur kode berdasarkan prinsip _Clean Code_.
+- **Ruang Lingkup:** Validasi 7 aturan _Clean Code_ (`CC01-CC07`) dengan konvensi `snake_case` untuk fungsi, parameter, dan variabel. Rincian arsitektur dan spesifikasi lengkap tersedia di [docs/rancangan-dsl.md](docs/rancangan-dsl.md).
+
+Kami mempertimbangkan 10 kandidat aturan dan mengimplementasikan 7 (`CC01-CC07`), yaitu aturan yang dapat dinilai dari informasi yang direpresentasikan DSL (nama, jumlah, dan angka). Tiga kandidat di luar cakupan:
+
+| Kandidat                                           | Alasan tidak diimplementasikan                   |
+| -------------------------------------------------- | ------------------------------------------------ |
+| Fungsi hanya mengerjakan satu hal (_Do One Thing_) | Perlu memahami isi dan maksud fungsi             |
+| Tidak ada duplikasi kode (DRY)                     | Perlu membandingkan isi fungsi                   |
+| Kualitas komentar                                  | DSL tidak merepresentasikan komentar kode sumber |
 
 ## 5. Grammar DSL
 
 Grammar DSL didefinisikan di [grammar.lark](grammar.lark) menggunakan format Lark EBNF (`LALR(1)`).
 
-Secara rancangan bahasa, token `IDENT` sengaja menerima seluruh format identifier yang valid secara umum agar pelanggaran penamaan (`CC01`, `CC02`, `CC03`) terdeteksi pada tahap *semantic analysis*, sedangkan parser Lark fokus memvalidasi struktur sintaks (`config`, `module`, `const`, `class`, `function`, `lines`, `nesting`, `vars`, `literals`).
+Secara rancangan bahasa, token `IDENT` sengaja menerima seluruh format identifier yang valid secara umum agar pelanggaran penamaan (`CC01`, `CC02`, `CC03`) terdeteksi pada tahap _semantic analysis_, sedangkan parser Lark fokus memvalidasi struktur sintaks (`config`, `module`, `const`, `class`, `function`, `lines`, `nesting`, `vars`, `literals`).
 
 ```lark
 // CleanCheck DSL Grammar (Lark EBNF)
@@ -87,7 +95,7 @@ COMMENT: /#[^\n]*/
 
 ## 6. Rules dan Semantic Analysis
 
-CleanCheck DSL menerapkan 7 aturan validasi pada tahap *semantic analysis* (`CC01-CC07`):
+CleanCheck DSL menerapkan 7 aturan validasi pada tahap _semantic analysis_ (`CC01-CC07`):
 
 1. `CC01`: Class Naming (`PascalCase`)
 2. `CC02`: Function & Variable Naming (`snake_case`, konstanta `UPPER_SNAKE_CASE`)
@@ -97,21 +105,44 @@ CleanCheck DSL menerapkan 7 aturan validasi pada tahap *semantic analysis* (`CC0
 6. `CC06`: Max Nesting Depth (`<= 3` level, dapat dikonfigurasi)
 7. `CC07`: No Magic Numbers (hanya `0`, `1`, `-1` yang diperbolehkan langsung; angka khusus wajib menjadi konstanta bernama)
 
-Detail ketentuan dan contoh valid/tidak valid terdapat di [docs/rancangan-dsl.md](docs/rancangan-dsl.md). *(Implementasi semantic analysis akan dilengkapi pada Tahap 5.)*
+Detail ketentuan dan contoh valid/tidak valid terdapat di [docs/rancangan-dsl.md](docs/rancangan-dsl.md). _(Implementasi semantic analysis akan dilengkapi pada Tahap 5.)_
 
 ## 7. Implementasi
 
-*(Akan dilengkapi pada Tahap 5 setelah implementasi `main.py` selesai.)*
+Implementasi ada di [main.py](main.py) (Python + Lark) dengan alur:
+
+1. **Parser:** Lark membaca `grammar.lark` dan membentuk _parse tree_.
+2. **Transformer:** kelas `ToData` mengubah _parse tree_ menjadi list dan dictionary Python.
+3. **Semantic analyzer:** fungsi `analyze` menerapkan `config`, lalu memeriksa `CC01-CC07`. Fungsi tanpa tepat satu `lines` dan `nesting` dilaporkan sebagai `STRUKTUR`.
+4. **Laporan:** `VALID`, daftar pelanggaran (`INVALID`), atau `SYNTAX ERROR` beserta baris dan kolomnya.
+
+Cara menjalankan:
+
+```bash
+pip install lark
+python3 main.py contoh.dsl
+```
 
 ## 8. Pengujian
 
-*(Akan dilengkapi pada Tahap 6 setelah pengujian `test_cases/` selesai.)*
+Daftar input ada di [test-cases.md](test_cases/test-cases.md). Dijalankan dengan `python3 test_cases/run_tests.py`.
+
+| Kelompok uji | Test case | Hasil |
+|---|---|---|
+| Valid | TC01, 03, 05, 07, 09, 11, 13 | Sesuai |
+| Pelanggaran CC01-CC07 | TC02, 04, 06, 08, 10, 12, 14 | Sesuai |
+| Syntax error | TC15, TC16 | Sesuai |
+
+Hasil: **16 dari 16 test case sesuai**.
 
 ## 9. Kesimpulan
 
-*(Akan dilengkapi pada Tahap 7 setelah seluruh pengujian selesai.)*
+CleanCheck DSL berhasil memvalidasi deskripsi struktur kode terhadap tujuh aturan (CC01-CC07) menggunakan parser Lark dan semantic analyzer berbasis Python. Sintaks yang salah ditolak parser, sedangkan pelanggaran aturan dilaporkan oleh semantic analyzer. Seluruh 16 test case memberikan hasil sesuai harapan.
+
+Keterbatasannya, CleanCheck belum menganalisis kode sumber asli: informasi seperti jumlah baris dan kedalaman nesting masih ditulis manual oleh pengguna. Pengembangan berikutnya dapat mengekstrak informasi tersebut secara otomatis dari kode sumber.
 
 ## 10. Referensi
 
-1. Martin, R. C. (2008). *Clean Code: A Handbook of Agile Software Craftsmanship*. Prentice Hall.
+1. Martin, R. C. (2008). _Clean Code: A Handbook of Agile Software Craftsmanship_. Prentice Hall.
 2. Lark Parser Documentation. https://lark-parser.readthedocs.io/
+3. Ljung, K., & Gonzalez-Huerta, J. (2022). "To Clean-Code or Not To Clean-Code": A Survey among Practitioners. https://arxiv.org/abs/2208.07056

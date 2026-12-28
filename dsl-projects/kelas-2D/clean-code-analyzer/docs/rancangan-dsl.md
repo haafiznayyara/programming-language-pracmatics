@@ -28,7 +28,8 @@ Kualitas kode tidak hanya diukur dari program yang berhasil berjalan, tetapi jug
   - **Bab 2 (_Meaningful Names_):** Aturan penamaan class (`PascalCase`), konvensi penamaan fungsi/variabel (`snake_case`) dan konstanta (`UPPER_SNAKE_CASE`), serta pemilihan nama yang bermakna (_intention-revealing names_).
   - **Bab 3 (_Functions_):** Ukuran fungsi yang ringkas (_Small!_), batas jumlah argumen fungsi (_Function Arguments_), dan kedalaman blok/indentasi (_Blocks and Indenting_).
   - **Bab 17 (_Smells and Heuristics_, G25):** Mengganti _magic numbers_ dengan konstanta bernama (_Replace Magic Numbers with Named Constants_).
-- **Alasan Pemilihan Acuan:** Buku _Clean Code_ merupakan standar industri yang diakui luas, memiliki aturan konkret yang dapat dirumuskan menjadi parameter terukur (panjang nama, pola penamaan, jumlah parameter, jumlah baris, kedalaman nesting, dan literal angka), serta relevan untuk pembelajaran _static analysis_ berbasis DSL.
+- **Alasan Pemilihan Acuan:** Buku ini banyak dikenal praktisi dan aturannya dapat dirumuskan menjadi parameter terukur. Survei terhadap 39 praktisi menunjukkan mereka umumnya setuju dengan sebagian besar prinsip Clean Code (Ljung & Gonzalez-Huerta, 2022), meskipun sampelnya kecil.
+- **Referensi pendukung:** Ljung, K., & Gonzalez-Huerta, J. (2022). "To Clean-Code or Not To Clean-Code": A Survey among Practitioners. https://arxiv.org/abs/2208.07056
 
 ## 4. Pendekatan dan Ruang Lingkup DSL
 
@@ -37,22 +38,29 @@ Kualitas kode tidak hanya diukur dari program yang berhasil berjalan, tetapi jug
 - **Ruang Lingkup:**
   - Validasi 7 aturan _Clean Code_ (`CC01-CC07`) pada tingkat deklarasi modul, class, konstanta, dan fungsi.
   - Konvensi penamaan fungsi, parameter, dan variabel menggunakan **`snake_case`**.
-  - Pelaporan status hasil analisis (`VALID` atau `INVALID`) beserta kode aturan dan detail elemen yang melanggar.
+  - Pelaporan status hasil analisis (`VALID` atau `INVALID`) beserta kode aturan dan detail elemen yang melanggar. Kami mempertimbangkan 10 kandidat aturan dan mengimplementasikan 7 (CC01-CC07), yaitu aturan yang dapat dinilai dari informasi yang direpresentasikan DSL (nama, jumlah, dan angka). Tiga kandidat di luar cakupan:
+
+| Kandidat                                           | Alasan tidak diimplementasikan                   |
+| -------------------------------------------------- | ------------------------------------------------ |
+| Fungsi hanya mengerjakan satu hal (_Do One Thing_) | Perlu memahami isi dan maksud fungsi             |
+| Tidak ada duplikasi kode (DRY)                     | Perlu membandingkan isi fungsi                   |
+| Kualitas komentar                                  | DSL tidak merepresentasikan komentar kode sumber |
+
 - **Batasan (_Non-Goals_):**
   - Bukan _compiler_ atau _interpreter_ untuk mengeksekusi kode program.
   - Tidak mem-parse sintaks penuh bahasa pemrograman umum seperti Python, Java, atau C++ secara langsung, melainkan representasi strukturnya dalam sintaks CleanCheck DSL.
 
 ## 5. Daftar 7 Aturan Validasi Clean Code (`CC01-CC07`)
 
-| Kode   | Nama Aturan                               | Acuan Bab                                 | Ketentuan Validasi                                                                                                                                                                                                                           | Contoh Valid                                             | Contoh Tidak Valid                                            |
-| ------ | ----------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
-| `CC01` | Class Naming (`PascalCase`)               | Bab 2: _Meaningful Names (Class Names)_   | Nama class harus berformat `PascalCase` (diawali huruf kapital, hanya alfanumerik, tanpa underscore).                                                                                                                                        | `UserService`, `OrderItem`                               | `user_service`, `userService`, `User_Service`                 |
-| `CC02` | Function & Variable Naming (`snake_case`) | Bab 2: _Meaningful Names_                 | Nama fungsi, parameter, dan variabel harus berformat `snake_case` (huruf kecil, angka, pemisah underscore tunggal, tidak diawali/diakhiri underscore). Konstanta menggunakan `UPPER_SNAKE_CASE`.                                             | `calculate_total`, `user_id`, `MAX_RETRY`                | `calculateTotal`, `UserName`, `_temp`, `max__retry`           |
-| `CC03` | Meaningful Names                          | Bab 2: _Use Intention-Revealing Names_    | Nama fungsi, variabel, dan parameter minimal 3 karakter (pengecualian indeks loop standar `i`, `j`, `k`) dan dilarang memakai nama generik/tidak bermakna (`temp`, `tmp`, `data`, `info`, `foo`, `bar`, `obj`, `val`, `var`, `x`, `y`, `z`). | `item_price`, `total_score`, `i`                         | `a`, `ab`, `temp`, `data`, `foo`, `obj`                       |
-| `CC04` | Max Function Parameters                   | Bab 3: _Functions (Function Arguments)_   | Jumlah parameter per fungsi maksimal `3` (default `3`, dapat dikonfigurasi).                                                                                                                                                                 | `function calc(order_id, discount_rate)`                 | `function calc(a, b, c, d)` (4 parameter)                     |
-| `CC05` | Small Function                            | Bab 3: _Functions (Small!)_               | Panjang fungsi maksimal `20` baris (default `20`, dapat dikonfigurasi).                                                                                                                                                                      | `lines: 15`                                              | `lines: 35`                                                   |
-| `CC06` | Max Nesting Depth                         | Bab 3: _Functions (Blocks and Indenting)_ | Kedalaman blok bersarang (_nesting_) maksimal `3` level (default `3`, dapat dikonfigurasi).                                                                                                                                                  | `nesting: 2`                                             | `nesting: 5`                                                  |
-| `CC07` | No Magic Numbers                          | Bab 17: _Smells and Heuristics (G25)_     | Angka literal tidak boleh dipakai langsung di dalam fungsi/ekspresi kecuali nilai umum yang diperbolehkan (`0`, `1`, `-1`). Angka khusus harus dideklarasikan sebagai konstanta bernama (`UPPER_SNAKE_CASE`).                                | `const MAX_DISCOUNT = 50` dan `literals: 0, 1`           | `literals: 50, 3.14`                                          |
+| Kode   | Nama Aturan                               | Acuan Bab                                 | Ketentuan Validasi                                                                                                                                                                                                                           | Contoh Valid                                   | Contoh Tidak Valid                                  |
+| ------ | ----------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| `CC01` | Class Naming (`PascalCase`)               | Bab 2: _Meaningful Names (Class Names)_   | Nama class harus berformat `PascalCase` (diawali huruf kapital, hanya alfanumerik, tanpa underscore).                                                                                                                                        | `UserService`, `OrderItem`                     | `user_service`, `userService`, `User_Service`       |
+| `CC02` | Function & Variable Naming (`snake_case`) | Bab 2: _Meaningful Names_                 | Nama fungsi, parameter, dan variabel harus berformat `snake_case` (huruf kecil, angka, pemisah underscore tunggal, tidak diawali/diakhiri underscore). Konstanta menggunakan `UPPER_SNAKE_CASE`.                                             | `calculate_total`, `user_id`, `MAX_RETRY`      | `calculateTotal`, `UserName`, `_temp`, `max__retry` |
+| `CC03` | Meaningful Names                          | Bab 2: _Use Intention-Revealing Names_    | Nama fungsi, variabel, dan parameter minimal 3 karakter (pengecualian indeks loop standar `i`, `j`, `k`) dan dilarang memakai nama generik/tidak bermakna (`temp`, `tmp`, `data`, `info`, `foo`, `bar`, `obj`, `val`, `var`, `x`, `y`, `z`). | `item_price`, `total_score`, `i`               | `a`, `ab`, `temp`, `data`, `foo`, `obj`             |
+| `CC04` | Max Function Parameters                   | Bab 3: _Functions (Function Arguments)_   | Jumlah parameter per fungsi maksimal `3` (default `3`, dapat dikonfigurasi).                                                                                                                                                                 | `function calc(order_id, discount_rate)`       | `function calc(a, b, c, d)` (4 parameter)           |
+| `CC05` | Small Function                            | Bab 3: _Functions (Small!)_               | Panjang fungsi maksimal `20` baris (default `20`, dapat dikonfigurasi).                                                                                                                                                                      | `lines: 15`                                    | `lines: 35`                                         |
+| `CC06` | Max Nesting Depth                         | Bab 3: _Functions (Blocks and Indenting)_ | Kedalaman blok bersarang (_nesting_) maksimal `3` level (default `3`, dapat dikonfigurasi).                                                                                                                                                  | `nesting: 2`                                   | `nesting: 5`                                        |
+| `CC07` | No Magic Numbers                          | Bab 17: _Smells and Heuristics (G25)_     | Angka literal tidak boleh dipakai langsung di dalam fungsi/ekspresi kecuali nilai umum yang diperbolehkan (`0`, `1`, `-1`). Angka khusus harus dideklarasikan sebagai konstanta bernama (`UPPER_SNAKE_CASE`).                                | `const MAX_DISCOUNT = 50` dan `literals: 0, 1` | `literals: 50, 3.14`                                |
 
 ## 6. Rancangan Arsitektur Alur Pemrosesan
 
@@ -79,18 +87,18 @@ Teks Input CleanCheck DSL
 
 ### 7.1 Kata Kunci dan Struktur Elemen
 
-| Elemen / Kata Kunci | Sifat | Fungsi | Aturan Terkait |
-| --- | --- | --- | --- |
-| `config { ... }` | Opsional | Mengatur batas `max_params`, `max_lines`, dan `max_nesting` (default: `3`, `20`, `3`). | `CC04`, `CC05`, `CC06` |
-| `module <nama> { ... }` | Wajib | Wadah utama modul kode yang dianalisis. | `CC02` |
-| `const <NAMA> = <angka>` | Opsional | Deklarasi konstanta bernama di dalam modul. | `CC02`, `CC07` |
-| `class <Nama> { ... }` | Opsional | Deklarasi class di dalam modul. | `CC01` |
-| `function <nama>(...) { ... }` | Wajib (minimal 1) | Deklarasi fungsi beserta daftar parameter di dalam modul atau class. | `CC02`, `CC03`, `CC04` |
-| `lines: <angka>` | Wajib di fungsi | Menunjukkan jumlah baris pada fungsi. | `CC05` |
-| `nesting: <angka>` | Wajib di fungsi | Menunjukkan kedalaman blok bersarang pada fungsi. | `CC06` |
-| `vars: v1, v2` | Opsional | Daftar variabel lokal yang dideklarasikan di dalam fungsi. | `CC02`, `CC03` |
-| `literals: 0, 1` | Opsional | Daftar angka literal yang dipakai langsung di dalam fungsi. | `CC07` |
-| `# komentar` | Opsional | Komentar satu baris (diabaikan oleh parser). | - |
+| Elemen / Kata Kunci            | Sifat             | Fungsi                                                                                 | Aturan Terkait         |
+| ------------------------------ | ----------------- | -------------------------------------------------------------------------------------- | ---------------------- |
+| `config { ... }`               | Opsional          | Mengatur batas `max_params`, `max_lines`, dan `max_nesting` (default: `3`, `20`, `3`). | `CC04`, `CC05`, `CC06` |
+| `module <nama> { ... }`        | Wajib             | Wadah utama modul kode yang dianalisis.                                                | `CC02`                 |
+| `const <NAMA> = <angka>`       | Opsional          | Deklarasi konstanta bernama di dalam modul.                                            | `CC02`, `CC07`         |
+| `class <Nama> { ... }`         | Opsional          | Deklarasi class di dalam modul.                                                        | `CC01`                 |
+| `function <nama>(...) { ... }` | Wajib (minimal 1) | Deklarasi fungsi beserta daftar parameter di dalam modul atau class.                   | `CC02`, `CC03`, `CC04` |
+| `lines: <angka>`               | Wajib di fungsi   | Menunjukkan jumlah baris pada fungsi.                                                  | `CC05`                 |
+| `nesting: <angka>`             | Wajib di fungsi   | Menunjukkan kedalaman blok bersarang pada fungsi.                                      | `CC06`                 |
+| `vars: v1, v2`                 | Opsional          | Daftar variabel lokal yang dideklarasikan di dalam fungsi.                             | `CC02`, `CC03`         |
+| `literals: 0, 1`               | Opsional          | Daftar angka literal yang dipakai langsung di dalam fungsi.                            | `CC07`                 |
+| `# komentar`                   | Opsional          | Komentar satu baris (diabaikan oleh parser).                                           | -                      |
 
 ### 7.2 Contoh Input Valid (Lolos `CC01-CC07`)
 
@@ -143,13 +151,35 @@ module bad_example {
 ```
 
 Pelanggaran yang terdeteksi dari contoh di atas:
+
 - `CC01`: nama class `user_service` bukan `PascalCase`.
 - `CC02`: konstanta `maxRetry` bukan `UPPER_SNAKE_CASE`; fungsi `ProcessOrder`, parameter `userId`, dan variabel `totalAmount` bukan `snake_case`.
 - `CC03`: nama `a` dan `x` terlalu pendek (`< 3` karakter); `data` dan `temp` termasuk nama generik.
 - `CC04`: fungsi `ProcessOrder` memiliki 4 parameter (maksimal `3`).
 - `CC05`: fungsi `ProcessOrder` memiliki 35 baris (maksimal `20`).
 - `CC06`: fungsi `ProcessOrder` memiliki kedalaman nesting 5 (maksimal `3`).
-- `CC07`: angka literal `50` dan `3.14` dipakai langsung di dalam fungsi (*magic numbers*).
+- `CC07`: angka literal `50` dan `3.14` dipakai langsung di dalam fungsi (_magic numbers_).
+
+### 7.4 Tabel Skenario Positif dan Negatif
+
+| No  | Aturan | Potongan kode                    | Bagian yang dinilai | Hasil       |
+| --- | ------ | -------------------------------- | ------------------- | ----------- |
+| 1   | `CC01` | `class OrderItem {}`             | `OrderItem`         | Lolos       |
+| 2   | `CC01` | `class user_service {}`          | `user_service`      | Tidak lolos |
+| 3   | `CC02` | `function hitung_total()`        | `hitung_total`      | Lolos       |
+| 4   | `CC02` | `function HitungTotal()`         | `HitungTotal`       | Tidak lolos |
+| 5   | `CC03` | `vars: total_harga`              | `total_harga`       | Lolos       |
+| 6   | `CC03` | `vars: data`                     | `data`              | Tidak lolos |
+| 7   | `CC04` | `(harga, jumlah, diskon)`        | `3 parameter`       | Lolos       |
+| 8   | `CC04` | `(harga, jumlah, diskon, pajak)` | `4 parameter`       | Tidak lolos |
+| 9   | `CC05` | `lines: 20`                      | `20`                | Lolos       |
+| 10  | `CC05` | `lines: 21`                      | `21`                | Tidak lolos |
+| 11  | `CC06` | `nesting: 3`                     | `3`                 | Lolos       |
+| 12  | `CC06` | `nesting: 4`                     | `4`                 | Tidak lolos |
+| 13  | `CC07` | `literals: 0, 1`                 | `0, 1`              | Lolos       |
+| 14  | `CC07` | `literals: 50`                   | `50`                | Tidak lolos |
+
+Input lengkap tiap skenario ada di [test-cases.md](../test_cases/test-cases.md).
 
 ## 8. Rencana Tahap Selanjutnya
 
